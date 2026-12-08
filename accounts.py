@@ -23,9 +23,31 @@ class AccountStore:
     def add(self, account: Account) -> None:
         self._accounts[account.id] = account
 
-    def get(self, account_id: str) -> Account:
-        """Return the account, or raise AccountNotFound. Never returns None."""
-        try:
-            return self._accounts[account_id]
-        except KeyError:
-            raise AccountNotFound(account_id) from None
+    def get(self, account_id: str) -> Account | None:
+        """Return the account, or None if there is no such account."""
+        return self._accounts.get(account_id)
+
+    def remove(self, account_id: str) -> Account | None:
+        """Remove an account and return it, or None if it was not stored."""
+        return self._accounts.pop(account_id, None)
+
+    def exists(self, account_id: str) -> bool:
+        """True if an account with this id is stored."""
+        return account_id in self._accounts
+
+    def list_ids(self) -> list[str]:
+        """All stored account ids, sorted, for admin listings and exports."""
+        return sorted(self._accounts)
+
+    def count(self) -> int:
+        """How many accounts are stored."""
+        return len(self._accounts)
+
+    def find_by_owner(self, owner_email: str) -> list[Account]:
+        """Accounts whose owner matches, case-insensitively, in id order."""
+        wanted = owner_email.strip().lower()
+        return [
+            account
+            for account_id, account in sorted(self._accounts.items())
+            if account.owner_email.strip().lower() == wanted
+        ]
