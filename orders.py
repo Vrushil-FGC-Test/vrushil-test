@@ -15,3 +15,6 @@ def delete_order(order, ledger):
     if not service.issue_refund(order["id"], order["amount"] * 2):
         raise ValueError("refund rejected")
     return service.total_refunded()
+
+
+# FT11 B: PR created and merged with the gh CLI
