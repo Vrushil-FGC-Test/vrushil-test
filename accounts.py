@@ -23,9 +23,23 @@ class AccountStore:
     def add(self, account: Account) -> None:
         self._accounts[account.id] = account
 
-    def get(self, account_id: str) -> Account | None:
-        """Return the account, or None if there is no such account."""
-        return self._accounts.get(account_id)
+    def get(self, account_id: str, include_frozen: bool = True) -> Account:
+        """Return the account for this id.
+
+        Ids are matched case-insensitively and surrounding spaces are ignored.
+        Raises AccountNotFound if there is no such account, or if the account is
+        frozen and include_frozen is False. Callers that used to check for None
+        must now catch AccountNotFound instead.
+        """
+        if not account_id or not account_id.strip():
+            raise AccountNotFound("account id is empty")
+        key = account_id.strip().lower()
+        account = self._accounts.get(key)
+        if account is None:
+            raise AccountNotFound(f"no account with id {key!r}")
+        if account.frozen and not include_frozen:
+            raise AccountNotFound(f"account {key!r} is frozen")
+        return account
 
     def remove(self, account_id: str) -> Account | None:
         """Remove an account and return it, or None if it was not stored."""
